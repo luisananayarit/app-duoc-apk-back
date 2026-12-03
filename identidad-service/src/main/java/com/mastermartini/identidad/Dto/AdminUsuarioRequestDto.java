@@ -1,0 +1,36 @@
+package com.mastermartini.identidad.Dto;
+
+import com.mastermartini.identidad.security.ReglasCuenta;
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+public class AdminUsuarioRequestDto {
+
+    @NotBlank(message = "El nombre es obligatorio")
+    @Size(max = 255, message = "El nombre no debe superar 255 caracteres")
+    private String nombre;
+
+    @NotBlank(message = "El email es obligatorio")
+    @Email(message = "El formato del email no es válido")
+    @Size(max = 255, message = "El email no debe superar 255 caracteres")
+    private String email;
+
+    @NotBlank(message = "La contraseña es obligatoria")
+    @Pattern(regexp = ReglasCuenta.PATRON_PASSWORD,
+            message = "La contraseña debe tener al menos 6 caracteres, una letra y un número")
+    @Schema(description = "Contraseña de la nueva cuenta: mínimo 6 caracteres con letra y número, máximo 72 bytes UTF-8",
+            accessMode = Schema.AccessMode.WRITE_ONLY)
+    private String password;
+
+    @NotBlank(message = "El rol es obligatorio")
+    @Pattern(regexp = "ADMINISTRADOR", message = "El rol debe ser ADMINISTRADOR")
+    @Schema(allowableValues = { "ADMINISTRADOR" }, description = "Los clientes se registran desde la app")
+    private String role;
+}
