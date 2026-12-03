@@ -1,0 +1,69 @@
+# Toda la configuración propia de cada entorno llega por variables de entorno.
+# JWT_SECRET: exactamente el mismo que Identidad y Contenido (mínimo 32 bytes UTF-8, HS256).
+# Local: 127.0.0.1. En su EC2: SERVER_ADDRESS=0.0.0.0 (es la única entrada pública de la app).
+server:
+  port: ${SERVER_PORT:9090}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+
+spring:
+  application:
+    name: api-gateway
+  main:
+    web-application-type: reactive
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          secret-key: ${JWT_SECRET}
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+      routes:
+        - id: auth-admin-usuarios
+          uri: lb://identidad-service
+          predicates:
+            - Path=/api/v1/admin/usuarios
+            - Method=GET,POST
+        - id: auth-admin-usuario-por-id
+          uri: lb://identidad-service
+          predicates:
+            - Path=/api/v1/admin/usuarios/{id}
+            - Method=GET
+        - id: auth-perfil
+          uri: lb://identidad-service
+          predicates:
+            - Path=/api/v1/usuarios/me
+            - Method=GET,PATCH
+        - id: identidad-service
+          uri: lb://identidad-service
+          predicates:
+            - Path=/auth/**
+        - id: contenido-videos
+          uri: lb://contenido-service
+          predicates:
+            - Path=/api/videos,/api/videos/**,/api/admin/videos,/api/admin/videos/**
+
+eureka:
+  instance:
+    prefer-ip-address: true
+    ip-address: ${EUREKA_INSTANCE_IP:127.0.0.1}
+    instance-id: ${spring.application.name}:${eureka.instance.ip-address}:${server.port}
+  client:
+    fetch-registry: true
+    register-with-eureka: true
+    service-url:
+      defaultZone: ${EUREKA_URL:http://127.0.0.1:8761/eureka/}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+    path: /doc/swagger-ui.html
+    urls:
+      - name: Identidad
+        url: /auth/v3/api-docs
+      - name: Contenido (videos)
+        url: /api/videos/v3/api-docs
